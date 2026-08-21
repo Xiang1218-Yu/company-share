@@ -18,14 +18,14 @@ type HTTPServer struct {
 	logger *zap.Logger
 }
 
-func NewHTTPServer(engine *gin.Engine, addr string, logger *zap.Logger) *HTTPServer {
+func NewHTTPServer(engine *gin.Engine, addr string, logger *zap.Logger, readTimeout, writeTimeout int) *HTTPServer {
 	return &HTTPServer{
 		engine: engine,
 		srv: &http.Server{
 			Addr:         addr,
 			Handler:      engine,
-			ReadTimeout:  15 * time.Second,
-			WriteTimeout: 15 * time.Second,
+			ReadTimeout:  time.Duration(readTimeout) * time.Second,
+			WriteTimeout: time.Duration(writeTimeout) * time.Second,
 		},
 		logger: logger,
 	}

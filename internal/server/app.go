@@ -77,7 +77,7 @@ func New(cfg *config.Config) (*App, error) {
 	middleware.RegisterStatic(engine, logger)
 
 	addr := ":" + cfg.Server.Port
-	httpSrv := NewHTTPServer(engine, addr, logger)
+	httpSrv := NewHTTPServer(engine, addr, logger, cfg.Server.WriteTimeout, cfg.Server.WriteTimeout)
 
 	return &App{cfg: cfg, logger: logger, httpSrv: httpSrv}, nil
 }

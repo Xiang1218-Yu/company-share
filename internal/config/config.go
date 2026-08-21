@@ -49,6 +49,7 @@ func Load() (*Config, error) {
 	v.SetDefault("server.port", "8080")
 	v.SetDefault("server.read_timeout", 15)
 	v.SetDefault("server.write_timeout", 15)
+	v.SetDefault("server.write_timeout", 15)
 	v.SetDefault("database.type", "sqlite")
 	v.SetDefault("database.dsn", "./data.db")
 	v.SetDefault("jwt.expire_hours", 24)
@@ -93,3 +94,5 @@ func (c *Config) validate() error {
 	}
 	return nil
 }
+
+// Server timeout values are runtime lifecycle configuration.
