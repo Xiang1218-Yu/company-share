@@ -74,6 +74,7 @@ func (s *CommandService) Create(req dto.CommandRequest, userID string) (*dto.Com
 	}
 
 	if err := s.applyTags(cmd.ID, req.Tags); err != nil {
+		_ = s.commands.Delete(cmd.ID)
 		return nil, err
 	}
 	if err := s.applyPlaceholders(cmd.ID, req.Placeholders); err != nil {

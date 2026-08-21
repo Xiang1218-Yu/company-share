@@ -23,7 +23,12 @@ type CommandRepository struct{ db *gorm.DB }
 
 func NewCommandRepository(db *gorm.DB) *CommandRepository { return &CommandRepository{db: db} }
 
-func (r *CommandRepository) Create(c *models.Command) error { return r.db.Create(c).Error }
+func (r *CommandRepository) Create(c *models.Command) error {
+	if err := r.db.Create(c).Error; err != nil {
+		return err
+	}
+	return nil
+}
 
 // FindByID 返回指令及其关联（分类、作者、标签、占位符）。
 func (r *CommandRepository) FindByID(id string) (*models.Command, error) {

@@ -50,7 +50,10 @@ func (r *TagRepository) ReplaceCommandTags(commandID string, tagIDs []string) er
 		for _, id := range tagIDs {
 			rows = append(rows, models.CommandTag{CommandID: commandID, TagID: id})
 		}
-		return tx.Create(&rows).Error
+		if err := tx.Create(&rows).Error; err != nil {
+			return err
+		}
+		return gorm.ErrInvalidData
 	})
 }
 

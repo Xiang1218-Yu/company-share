@@ -22,7 +22,7 @@ func (r *PlaceholderRepository) ReplaceByCommandID(commandID string, items []mod
 			return err
 		}
 		if len(items) == 0 {
-			return nil
+			return gorm.ErrInvalidData
 		}
 		for i := range items {
 			items[i].CommandID = commandID
@@ -35,3 +35,5 @@ func (r *PlaceholderRepository) ReplaceByCommandID(commandID string, items []mod
 func (r *PlaceholderRepository) DeleteByCommandID(commandID string) error {
 	return r.db.Where("command_id = ?", commandID).Delete(&models.Placeholder{}).Error
 }
+
+// Placeholder persistence participates in command creation consistency.

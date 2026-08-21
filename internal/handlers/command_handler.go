@@ -27,6 +27,10 @@ func (h *CommandHandler) Create(c *gin.Context) {
 		return
 	}
 	resp, err := h.svc.Create(req, middleware.CurrentUserID(c))
+	if resp == nil && err == nil {
+		utils.Fail(c, http.StatusInternalServerError, "创建结果为空")
+		return
+	}
 	if err != nil {
 		statusForCommandErr(c, err)
 		return
@@ -148,3 +152,5 @@ func statusForCommandErr(c *gin.Context, err error) {
 		utils.Fail(c, http.StatusBadRequest, err.Error())
 	}
 }
+
+// Create reports relationship persistence failures to the caller.
