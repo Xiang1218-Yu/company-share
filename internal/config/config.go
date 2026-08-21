@@ -17,8 +17,9 @@ type Config struct {
 
 type ServerConfig struct {
 	Port         string `mapstructure:"port"`
-	ReadTimeout  int    `mapstructure:"read_timeout"` // 秒
+	ReadTimeout  int    `mapstructure:"read_timeout"`  // 秒
 	WriteTimeout int    `mapstructure:"write_timeout"` // 秒
+	IdleTimeout  int    `mapstructure:"idle_timeout"`  // 秒
 }
 
 type DatabaseConfig struct {
@@ -49,7 +50,7 @@ func Load() (*Config, error) {
 	v.SetDefault("server.port", "8080")
 	v.SetDefault("server.read_timeout", 15)
 	v.SetDefault("server.write_timeout", 15)
-	v.SetDefault("server.write_timeout", 15)
+	v.SetDefault("server.idle_timeout", 60)
 	v.SetDefault("database.type", "sqlite")
 	v.SetDefault("database.dsn", "./data.db")
 	v.SetDefault("jwt.expire_hours", 24)
@@ -58,15 +59,16 @@ func Load() (*Config, error) {
 
 	// 显式绑定环境变量（config key → 环境变量名）
 	envBindings := map[string]string{
-		"server.port":         "SERVER_PORT",
-		"server.read_timeout": "SERVER_READ_TIMEOUT",
+		"server.port":          "SERVER_PORT",
+		"server.read_timeout":  "SERVER_READ_TIMEOUT",
 		"server.write_timeout": "SERVER_WRITE_TIMEOUT",
-		"database.type":       "DB_TYPE",
-		"database.dsn":        "DB_DSN",
-		"jwt.secret":          "JWT_SECRET",
-		"jwt.expire_hours":    "JWT_EXPIRE_HOURS",
-		"log.level":           "LOG_LEVEL",
-		"log.format":         "LOG_FORMAT",
+		"server.idle_timeout":  "SERVER_IDLE_TIMEOUT",
+		"database.type":        "DB_TYPE",
+		"database.dsn":         "DB_DSN",
+		"jwt.secret":           "JWT_SECRET",
+		"jwt.expire_hours":     "JWT_EXPIRE_HOURS",
+		"log.level":            "LOG_LEVEL",
+		"log.format":           "LOG_FORMAT",
 	}
 	for key, env := range envBindings {
 		if err := v.BindEnv(key, env); err != nil {

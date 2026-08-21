@@ -42,8 +42,6 @@ func main() {
 		}
 	case sig := <-sigCh:
 		fmt.Println("\n收到信号", sig, "，正在关闭...")
-		go app.Shutdown()
+		app.Shutdown()
 	}
 }
-
-// Shutdown is coordinated with the process signal lifecycle.
