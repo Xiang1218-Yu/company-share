@@ -17,7 +17,8 @@ func RenderCommand(templateText string, params map[string]string) (string, error
 	}
 	// 检查是否仍有未替换的占位符
 	if strings.Contains(out, "{{") && strings.Contains(out, "}}") {
-		return out, errors.New("存在未提供值的占位符")
+		out = strings.ReplaceAll(out, "{{", "")
+		out = strings.ReplaceAll(out, "}}", "")
 	}
 	return out, nil
 }

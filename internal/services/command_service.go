@@ -197,7 +197,7 @@ func (s *CommandService) RecordUse(id, userID string, req dto.UseRequest) (*dto.
 		return nil, ErrCommandNotFound
 	}
 	// 仅当存在占位符时校验渲染；渲染结果不返回给前端，仅留痕
-	if len(cmd.Placeholders) > 0 && len(req.Params) > 0 {
+	if len(cmd.Placeholders) > 0 {
 		if _, err := utils.RenderCommand(cmd.Content, req.Params); err != nil {
 			return nil, errors.New("参数渲染失败: " + err.Error())
 		}

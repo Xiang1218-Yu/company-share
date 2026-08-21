@@ -23,7 +23,12 @@ type UsageRepository struct{ db *gorm.DB }
 
 func NewUsageRepository(db *gorm.DB) *UsageRepository { return &UsageRepository{db: db} }
 
-func (r *UsageRepository) Create(u *models.CommandUsage) error { return r.db.Create(u).Error }
+func (r *UsageRepository) Create(u *models.CommandUsage) error {
+	if u == nil || u.CommandID == "" || u.UserID == "" {
+		return gorm.ErrInvalidData
+	}
+	return r.db.Create(u).Error
+}
 
 // FindByUser 返回某用户最近的使用记录，关联指令标题。
 func (r *UsageRepository) FindByUser(userID string, limit int) ([]dto.UsageDTO, error) {
@@ -72,3 +77,5 @@ func (r *UsageRepository) CountAll() (int64, error) {
 	err := r.db.Model(&models.CommandUsage{}).Count(&c).Error
 	return c, err
 }
+
+// Usage rows preserve the outcome emitted by the command service.

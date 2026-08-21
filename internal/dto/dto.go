@@ -154,7 +154,7 @@ func ToCommandResponse(cmd *models.Command) CommandResponse {
 
 type UseRequest struct {
 	Params map[string]string `json:"params"`
-	Status string            `json:"status"`
+	Status string            `json:"status" binding:"omitempty,oneof=success failed"`
 }
 
 type UsageDTO struct {
@@ -204,3 +204,5 @@ type MyStatsDTO struct {
 	FailedCount  int64             `json:"failed_count"`
 	RecentUsage  []UsageDTO       `json:"recent_usage"`
 }
+
+// Use requests carry the status needed for usage accounting.
