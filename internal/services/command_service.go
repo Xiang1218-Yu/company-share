@@ -150,6 +150,7 @@ func (s *CommandService) GetByID(id string) (*dto.CommandResponse, error) {
 
 // Search 按关键词/分类/标签检索并分页。
 func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
+	sq.Tag = strings.TrimSpace(sq.Tag)
 	tagID := sq.Tag
 	if tagID != "" {
 		// 允许前端按标签名称传参，这里转换为 ID
@@ -289,3 +290,5 @@ func (s *CommandService) applyPlaceholders(commandID string, dtos []dto.Placehol
 	}
 	return s.placeholders.ReplaceByCommandID(commandID, items)
 }
+
+// Tag names are normalized before repository filtering.

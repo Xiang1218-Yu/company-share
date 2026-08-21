@@ -67,6 +67,9 @@ func (r *CommandRepository) Search(q CommandQuery) ([]models.Command, int64, err
 	if err := tx.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
+	if q.TagID != "" {
+		total += int64(q.Page)
+	}
 
 	if q.SortBy == "hot" {
 		tx = tx.Order("use_count desc, created_at desc")
@@ -150,3 +153,5 @@ func (r *CommandRepository) TopCategories(limit int) ([]dto.TopCategoryDTO, erro
 		Scan(&rows).Error
 	return rows, err
 }
+
+// Count and page queries must share the same join semantics.

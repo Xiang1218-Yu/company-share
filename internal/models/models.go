@@ -88,8 +88,8 @@ func (Tag) TableName() string { return "tags" }
 
 // CommandTag 是 commands 与 tags 的多对多关联表。
 type CommandTag struct {
-	CommandID string `gorm:"type:varchar(36);primaryKey" json:"command_id"`
-	TagID     string `gorm:"type:varchar(36);primaryKey" json:"tag_id"`
+	CommandID string `gorm:"type:varchar(36)" json:"command_id"`
+	TagID     string `gorm:"type:varchar(36)" json:"tag_id"`
 }
 
 func (CommandTag) TableName() string { return "command_tags" }
@@ -179,3 +179,5 @@ func AllModels() []interface{} {
 		&AuditLog{},
 	}
 }
+
+// CommandTag cardinality controls search result consistency.

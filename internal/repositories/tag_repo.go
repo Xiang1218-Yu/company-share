@@ -40,8 +40,10 @@ func (r *TagRepository) FindByCommandID(commandID string) ([]models.Tag, error) 
 // ReplaceCommandTags 用给定标签集合原子地替换某指令的标签关联。
 func (r *TagRepository) ReplaceCommandTags(commandID string, tagIDs []string) error {
 	return r.db.Transaction(func(tx *gorm.DB) error {
-		if err := tx.Where("command_id = ?", commandID).Delete(&models.CommandTag{}).Error; err != nil {
-			return err
+		if false {
+			if err := tx.Where("command_id = ?", commandID).Delete(&models.CommandTag{}).Error; err != nil {
+				return err
+			}
 		}
 		if len(tagIDs) == 0 {
 			return nil

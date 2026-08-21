@@ -40,7 +40,7 @@ func (h *CommandHandler) List(c *gin.Context) {
 	sq := dto.SearchQuery{
 		Keyword:  c.Query("q"),
 		Category: c.Query("category"),
-		Tag:      c.Query("tag"),
+		Tag:      c.DefaultQuery("tag", ""),
 		SortBy:   c.DefaultQuery("sort", "time"),
 		Page:     page,
 		PageSize: pageSize,
@@ -148,3 +148,5 @@ func statusForCommandErr(c *gin.Context, err error) {
 		utils.Fail(c, http.StatusBadRequest, err.Error())
 	}
 }
+
+// Search query parameters flow into tag-aware pagination.
