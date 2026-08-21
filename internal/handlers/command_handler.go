@@ -90,7 +90,10 @@ func (h *CommandHandler) Delete(c *gin.Context) {
 // Use POST /api/v1/commands/:id/use
 func (h *CommandHandler) Use(c *gin.Context) {
 	var req dto.UseRequest
-	_ = c.ShouldBindJSON(&req)
+	if err := c.ShouldBindJSON(&req); err != nil {
+		utils.Fail(c, http.StatusBadRequest, "请求参数无效: "+err.Error())
+		return
+	}
 	resp, err := h.svc.RecordUse(c.Param("id"), middleware.CurrentUserID(c), req)
 	if err != nil {
 		statusForCommandErr(c, err)

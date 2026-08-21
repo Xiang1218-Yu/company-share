@@ -9,16 +9,17 @@ import (
 // RenderCommand 将命令模板中的 {{key}} 占位符用 params 替换为实际值。
 // 采用简单的字符串替换而非 Go text/template，因为占位符语法 {{key}}
 // 是自定义的纯文本标记，与 Go 模板的动作语法冲突。
-// 单一职责：模板渲染，不校验参数合法性（由调用方负责）。
+// 单一职责：仅做纯文本替换并报告渲染结果是否完整，不校验参数取值合法性
+// （number/select 的取值合法性由调用方负责）。当模板中仍残留未替换的
+// {{key}} 占位符时，说明缺少必要参数，返回错误而非静默丢弃占位符。
 func RenderCommand(templateText string, params map[string]string) (string, error) {
 	out := templateText
 	for key, val := range params {
 		out = strings.ReplaceAll(out, "{{"+key+"}}", val)
 	}
-	// 检查是否仍有未替换的占位符
-	if strings.Contains(out, "{{") && strings.Contains(out, "}}") {
-		out = strings.ReplaceAll(out, "{{", "")
-		out = strings.ReplaceAll(out, "}}", "")
+	// 仍有未替换的占位符即说明缺少必要参数，视为渲染失败。
+	if idx := strings.Index(out, "{{"); idx >= 0 && strings.Contains(out[idx:], "}}") {
+		return "", errors.New("存在未替换的占位符，缺少必要参数")
 	}
 	return out, nil
 }

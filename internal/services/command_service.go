@@ -160,12 +160,12 @@ func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
 		}
 	}
 	list, total, err := s.commands.Search(repositories.CommandQuery{
-		Keyword:   sq.Keyword,
-		Category:  sq.Category,
-		TagID:     tagID,
-		SortBy:    sq.SortBy,
-		Page:      sq.Page,
-		PageSize:  sq.PageSize,
+		Keyword:  sq.Keyword,
+		Category: sq.Category,
+		TagID:    tagID,
+		SortBy:   sq.SortBy,
+		Page:     sq.Page,
+		PageSize: sq.PageSize,
 	})
 	if err != nil {
 		return nil, err
@@ -196,9 +196,12 @@ func (s *CommandService) RecordUse(id, userID string, req dto.UseRequest) (*dto.
 	if err != nil {
 		return nil, ErrCommandNotFound
 	}
-	// 仅当存在占位符时校验渲染；渲染结果不返回给前端，仅留痕
+	// 仅当存在占位符时校验渲染；渲染结果不返回给前端，仅留痕。
+	// 调用方未提供的参数回退到占位符默认值，避免有默认值的场景被
+	// 误判为渲染失败；仍存在缺失参数时渲染报错并不记录成功使用。
 	if len(cmd.Placeholders) > 0 {
-		if _, err := utils.RenderCommand(cmd.Content, req.Params); err != nil {
+		params := mergeDefaultParams(cmd.Placeholders, req.Params)
+		if _, err := utils.RenderCommand(cmd.Content, params); err != nil {
 			return nil, errors.New("参数渲染失败: " + err.Error())
 		}
 	}
@@ -225,6 +228,24 @@ func (s *CommandService) RecordUse(id, userID string, req dto.UseRequest) (*dto.
 		CreatedAt: usage.CreatedAt.Format("2006-01-02 15:04:05"),
 	}
 	return &resp, nil
+}
+
+// mergeDefaultParams 在调用方提供的参数基础上，为未显式传值的占位符
+// 回填默认值。显式参数（含空串）优先于默认值，以尊重调用方的真实意图。
+func mergeDefaultParams(placeholders []models.Placeholder, params map[string]string) map[string]string {
+	out := make(map[string]string, len(placeholders)+len(params))
+	for k, v := range params {
+		out[k] = v
+	}
+	for _, p := range placeholders {
+		if p.DefaultValue == "" {
+			continue
+		}
+		if _, ok := out[p.Key]; !ok {
+			out[p.Key] = p.DefaultValue
+		}
+	}
+	return out
 }
 
 // ToggleFavorite 收藏/取消收藏，返回当前是否已收藏。
