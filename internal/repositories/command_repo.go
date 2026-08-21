@@ -60,7 +60,8 @@ func (r *CommandRepository) Search(q CommandQuery) ([]models.Command, int64, err
 		tx = tx.Where("created_by = ?", q.CreatedBy)
 	}
 	if q.PublicOnly {
-		tx = tx.Where("is_public = ?", false)
+		// 仅公开可见：过滤掉私有指令，避免未登录访客读到私有内容。
+		tx = tx.Where("is_public = ?", true)
 	}
 	if q.TagID != "" {
 		tx = tx.Joins("JOIN command_tags ON command_tags.command_id = commands.id").
@@ -106,9 +107,14 @@ func (r *CommandRepository) IncrementUseCount(id string) error {
 }
 
 // TopByUseCount 返回使用次数最高的 N 条指令。
-func (r *CommandRepository) TopByUseCount(limit int) ([]models.Command, error) {
+// publicOnly 为真时仅返回公开指令，避免热门榜单向未登录访客泄露私有内容。
+func (r *CommandRepository) TopByUseCount(limit int, publicOnly bool) ([]models.Command, error) {
+	tx := r.db.Order("use_count desc, created_at desc").Limit(limit)
+	if publicOnly {
+		tx = tx.Where("is_public = ?", true)
+	}
 	var list []models.Command
-	err := r.db.Order("use_count desc, created_at desc").Limit(limit).Find(&list).Error
+	err := tx.Find(&list).Error
 	return list, err
 }
 

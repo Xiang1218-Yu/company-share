@@ -178,9 +178,9 @@ func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
 	return utils.NewPageResult(items, total, sq.Page, sq.PageSize), nil
 }
 
-// Hot 返回热门指令 Top10。
+// Hot 返回热门指令 Top10，仅返回公开指令。
 func (s *CommandService) Hot() ([]dto.CommandResponse, error) {
-	list, err := s.commands.TopByUseCount(10)
+	list, err := s.commands.TopByUseCount(10, true)
 	if err != nil {
 		return nil, err
 	}

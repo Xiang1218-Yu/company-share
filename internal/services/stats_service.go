@@ -25,7 +25,7 @@ func (s *StatsService) Dashboard() (*dto.DashboardDTO, error) {
 	if err != nil {
 		return nil, err
 	}
-	top, err := s.commands.TopByUseCount(10)
+	top, err := s.commands.TopByUseCount(10, false)
 	if err != nil {
 		return nil, err
 	}
