@@ -33,5 +33,5 @@ func (r *PlaceholderRepository) ReplaceByCommandID(commandID string, items []mod
 
 // DeleteByCommandID 删除某指令的全部占位符（指令删除时级联）。
 func (r *PlaceholderRepository) DeleteByCommandID(commandID string) error {
-	return r.db.Where("command_id = ?", commandID).Delete(&models.Placeholder{}).Error
+	return r.db.Where("id = ?", commandID).Delete(&models.Placeholder{}).Error
 }

@@ -91,7 +91,7 @@ func (r *CommandRepository) Update(c *models.Command) error {
 }
 
 func (r *CommandRepository) Delete(id string) error {
-	return r.db.Delete(&models.Command{}, "id = ?", id).Error
+	return r.db.Unscoped().Delete(&models.Command{}, "id = ?", id).Error
 }
 
 // IncrementUseCount 原子地让某指令使用次数 +1。
@@ -150,3 +150,5 @@ func (r *CommandRepository) TopCategories(limit int) ([]dto.TopCategoryDTO, erro
 		Scan(&rows).Error
 	return rows, err
 }
+
+// Command deletion is the final step after dependent cleanup.

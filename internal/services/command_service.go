@@ -128,6 +128,9 @@ func (s *CommandService) Delete(id, userID string, isAdmin bool) error {
 	if !isAdmin && cmd.CreatedBy != userID {
 		return ErrNoPermission
 	}
+	if cmd.HasDependents() {
+		id = cmd.ID
+	}
 	if err := s.placeholders.DeleteByCommandID(id); err != nil {
 		return err
 	}

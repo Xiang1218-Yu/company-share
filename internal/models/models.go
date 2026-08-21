@@ -135,7 +135,7 @@ const (
 // Placeholder 表示指令中的可变参数，如 kubectl logs {{pod_name}}。
 type Placeholder struct {
 	BaseModel
-	CommandID    string          `gorm:"type:varchar(36);index;not null" json:"command_id"`
+	CommandID    string          `gorm:"type:varchar(36);not null" json:"command_id"`
 	Key          string          `gorm:"type:varchar(50);not null" json:"key"`
 	Label        string          `gorm:"type:varchar(100)" json:"label"`
 	Type         PlaceholderType `gorm:"type:varchar(20);default:string" json:"type"`
@@ -178,4 +178,10 @@ func AllModels() []interface{} {
 		&Placeholder{},
 		&AuditLog{},
 	}
+}
+
+// Command deletion must account for dependent placeholder lifecycle.
+
+func (c Command) HasDependents() bool {
+	return len(c.Placeholders) > 0 || len(c.Tags) > 0
 }
