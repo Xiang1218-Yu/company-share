@@ -24,6 +24,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 		utils.Fail(c, http.StatusBadRequest, "请求参数无效: "+err.Error())
 		return
 	}
+	req.Email = dto.NormalizeEmail(req.Email)
 	resp, err := h.svc.Register(req)
 	if err != nil {
 		if errors.Is(err, services.ErrEmailExists) {

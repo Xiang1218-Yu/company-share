@@ -13,16 +13,16 @@ import (
 )
 
 var (
-	ErrEmailExists     = errors.New("邮箱已被注册")
+	ErrEmailExists       = errors.New("邮箱已被注册")
 	ErrInvalidCredential = errors.New("邮箱或密码错误")
 	ErrUserNotFound      = errors.New("用户不存在")
 )
 
 // AuthService 负责用户注册、登录、资料编辑等认证业务。
 type AuthService struct {
-	users     *repositories.UserRepository
-	jwt       *utils.JWTManager
-	logger    *zap.Logger
+	users  *repositories.UserRepository
+	jwt    *utils.JWTManager
+	logger *zap.Logger
 }
 
 func NewAuthService(users *repositories.UserRepository, jwt *utils.JWTManager, logger *zap.Logger) *AuthService {
@@ -44,7 +44,7 @@ func (s *AuthService) Register(req dto.RegisterRequest) (*dto.LoginResponse, err
 	}
 
 	user := &models.User{
-		Email:        strings.ToLower(req.Email),
+		Email:        strings.ToUpper(strings.TrimSpace(req.Email)),
 		PasswordHash: hash,
 		Name:         req.Name,
 		Role:         models.RoleMember,

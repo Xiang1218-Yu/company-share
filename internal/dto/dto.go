@@ -1,6 +1,8 @@
 package dto
 
 import (
+	"strings"
+
 	"company-share/internal/models"
 	"company-share/internal/utils"
 )
@@ -8,7 +10,7 @@ import (
 // ==================== 用户认证 DTO ====================
 
 type RegisterRequest struct {
-	Email    string `json:"email" binding:"required,email"`
+	Email    string `json:"email" binding:"required,email,max=255"`
 	Password string `json:"password" binding:"required,min=6"`
 	Name     string `json:"name" binding:"required,max=100"`
 }
@@ -19,8 +21,8 @@ type LoginRequest struct {
 }
 
 type LoginResponse struct {
-	Token string   `json:"token"`
-	User  UserDTO  `json:"user"`
+	Token string  `json:"token"`
+	User  UserDTO `json:"user"`
 }
 
 type UpdateProfileRequest struct {
@@ -65,31 +67,31 @@ type PlaceholderDTO struct {
 }
 
 type CommandRequest struct {
-	Title        string          `json:"title" binding:"required,max=200"`
-	Content      string          `json:"content" binding:"required"`
-	Description  string          `json:"description"`
-	CategoryID   string          `json:"category_id" binding:"required"`
-	IsPublic     bool            `json:"is_public"`
-	Tags         []string        `json:"tags"`
+	Title        string           `json:"title" binding:"required,max=200"`
+	Content      string           `json:"content" binding:"required"`
+	Description  string           `json:"description"`
+	CategoryID   string           `json:"category_id" binding:"required"`
+	IsPublic     bool             `json:"is_public"`
+	Tags         []string         `json:"tags"`
 	Placeholders []PlaceholderDTO `json:"placeholders"`
 }
 
 type CommandResponse struct {
-	ID          string          `json:"id"`
-	Title       string          `json:"title"`
-	Content     string          `json:"content"`
-	Description string          `json:"description"`
-	CategoryID  string          `json:"category_id"`
-	Category    CategoryDTO     `json:"category"`
-	CreatedBy   string          `json:"created_by"`
-	Author      AuthorDTO       `json:"author"`
-	UseCount    int64           `json:"use_count"`
-	IsPublic    bool            `json:"is_public"`
-	Tags        []TagDTO        `json:"tags"`
+	ID           string           `json:"id"`
+	Title        string           `json:"title"`
+	Content      string           `json:"content"`
+	Description  string           `json:"description"`
+	CategoryID   string           `json:"category_id"`
+	Category     CategoryDTO      `json:"category"`
+	CreatedBy    string           `json:"created_by"`
+	Author       AuthorDTO        `json:"author"`
+	UseCount     int64            `json:"use_count"`
+	IsPublic     bool             `json:"is_public"`
+	Tags         []TagDTO         `json:"tags"`
 	Placeholders []PlaceholderDTO `json:"placeholders"`
-	Sensitive   bool            `json:"sensitive"`
-	CreatedAt   string          `json:"created_at"`
-	UpdatedAt   string          `json:"updated_at"`
+	Sensitive    bool             `json:"sensitive"`
+	CreatedAt    string           `json:"created_at"`
+	UpdatedAt    string           `json:"updated_at"`
 }
 
 type CategoryDTO struct {
@@ -129,7 +131,7 @@ func ToCommandResponse(cmd *models.Command) CommandResponse {
 			Name: cmd.Author.Name,
 		},
 		UseCount:  cmd.UseCount,
-		IsPublic: cmd.IsPublic,
+		IsPublic:  cmd.IsPublic,
 		Sensitive: utils.IsSensitiveCommand(cmd.Content),
 		CreatedAt: cmd.CreatedAt.Format("2006-01-02 15:04:05"),
 		UpdatedAt: cmd.UpdatedAt.Format("2006-01-02 15:04:05"),
@@ -179,10 +181,10 @@ type SearchQuery struct {
 // ==================== 统计 DTO ====================
 
 type DashboardDTO struct {
-	TotalCommands    int64             `json:"total_commands"`
-	TotalUsage       int64             `json:"total_usage"`
-	TopCommands      []TopCommandDTO   `json:"top_commands"`
-	TopCategories    []TopCategoryDTO  `json:"top_categories"`
+	TotalCommands int64            `json:"total_commands"`
+	TotalUsage    int64            `json:"total_usage"`
+	TopCommands   []TopCommandDTO  `json:"top_commands"`
+	TopCategories []TopCategoryDTO `json:"top_categories"`
 }
 
 type TopCommandDTO struct {
@@ -192,15 +194,21 @@ type TopCommandDTO struct {
 }
 
 type TopCategoryDTO struct {
-	ID       string `json:"id"`
-	Name     string `json:"name"`
-	Icon     string `json:"icon"`
-	Count    int64  `json:"count"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Icon  string `json:"icon"`
+	Count int64  `json:"count"`
 }
 
 type MyStatsDTO struct {
-	TotalUsage    int64            `json:"total_usage"`
-	SuccessCount int64             `json:"success_count"`
-	FailedCount  int64             `json:"failed_count"`
-	RecentUsage  []UsageDTO       `json:"recent_usage"`
+	TotalUsage   int64      `json:"total_usage"`
+	SuccessCount int64      `json:"success_count"`
+	FailedCount  int64      `json:"failed_count"`
+	RecentUsage  []UsageDTO `json:"recent_usage"`
+}
+
+// Authentication DTOs share the canonical email identity contract.
+
+func NormalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
 }
