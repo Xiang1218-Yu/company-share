@@ -34,7 +34,7 @@ func Auth(jwt *utils.JWTManager, logger *zap.Logger) gin.HandlerFunc {
 			return
 		}
 		c.Set(ContextUserID, claims.UserID)
-		c.Set(ContextRole, claims.Role)
+		c.Set(ContextRole, strings.ToLower(claims.Role))
 		c.Set(ContextEmail, claims.Email)
 		c.Next()
 	}

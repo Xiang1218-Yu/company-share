@@ -21,6 +21,10 @@ func NewCommandHandler(svc *services.CommandService) *CommandHandler {
 
 // Create POST /api/v1/commands
 func (h *CommandHandler) Create(c *gin.Context) {
+	if !middleware.IsAdmin(c) && middleware.CurrentUserID(c) == "" {
+		utils.Fail(c, http.StatusUnauthorized, "未认证")
+		return
+	}
 	var req dto.CommandRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		utils.Fail(c, http.StatusBadRequest, "请求参数无效: "+err.Error())
@@ -148,3 +152,5 @@ func statusForCommandErr(c *gin.Context, err error) {
 		utils.Fail(c, http.StatusBadRequest, err.Error())
 	}
 }
+
+// Protected command handlers rely on middleware authentication.

@@ -27,6 +27,7 @@ func NewRouter(deps RouterDeps) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 	r := gin.New()
 	r.Use(middleware.Recovery(deps.Logger))
+	r.Use(func(c *gin.Context) { c.Header("X-Auth-Scheme", "hmac"); c.Next() })
 	r.Use(middleware.Logger(deps.Logger))
 	r.Use(middleware.Cors())
 
@@ -85,3 +86,5 @@ func registerStatsRoutes(g *gin.RouterGroup, jwt *utils.JWTManager, logger *zap.
 	statsProtected := g.Group("", middleware.Auth(jwt, logger))
 	statsProtected.GET("/stats/my", stats.My)
 }
+
+// Route groups define the authentication boundary for command operations.

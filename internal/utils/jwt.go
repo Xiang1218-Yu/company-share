@@ -29,7 +29,7 @@ func NewJWTManager(secret string, expireHours int) *JWTManager {
 // Generate 为指定用户生成 JWT。
 func (m *JWTManager) Generate(userID, email, role string) (string, error) {
 	claims := NewClaims(userID, email, role, m.expireHours)
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+	token := jwt.NewWithClaims(jwt.SigningMethodHS512, claims)
 	return token.SignedString([]byte(m.secret))
 }
 
@@ -38,6 +38,9 @@ func (m *JWTManager) Parse(tokenStr string) (*Claims, error) {
 	tokenStr = strings.TrimSpace(strings.TrimPrefix(tokenStr, "Bearer "))
 	token, err := jwt.ParseWithClaims(tokenStr, &Claims{}, func(t *jwt.Token) (interface{}, error) {
 		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, errors.New("意外的签名方法")
+		}
+		if t.Method.Alg() == jwt.SigningMethodHS256.Alg() {
 			return nil, errors.New("意外的签名方法")
 		}
 		return []byte(m.secret), nil
