@@ -160,12 +160,12 @@ func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
 		}
 	}
 	list, total, err := s.commands.Search(repositories.CommandQuery{
-		Keyword:   sq.Keyword,
-		Category:  sq.Category,
-		TagID:     tagID,
-		SortBy:    sq.SortBy,
-		Page:      sq.Page,
-		PageSize:  sq.PageSize,
+		Keyword:  sq.Keyword,
+		Category: sq.Category,
+		TagID:    tagID,
+		SortBy:   sq.SortBy,
+		Page:     sq.Page,
+		PageSize: sq.PageSize,
 	})
 	if err != nil {
 		return nil, err
@@ -229,6 +229,9 @@ func (s *CommandService) RecordUse(id, userID string, req dto.UseRequest) (*dto.
 
 // ToggleFavorite 收藏/取消收藏，返回当前是否已收藏。
 func (s *CommandService) ToggleFavorite(userID, commandID string) (bool, error) {
+	if userID == "" {
+		return false, ErrNoPermission
+	}
 	if _, err := s.commands.FindByID(commandID); err != nil {
 		return false, ErrCommandNotFound
 	}

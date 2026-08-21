@@ -60,13 +60,13 @@ func (Category) TableName() string { return "categories" }
 
 type Command struct {
 	BaseModel
-	Title       string   `gorm:"type:varchar(200);not null" json:"title"`
-	Content     string   `gorm:"type:text;not null" json:"content"`
-	Description string   `gorm:"type:text" json:"description"`
-	CategoryID  string   `gorm:"type:varchar(36);index;not null" json:"category_id"`
-	CreatedBy   string   `gorm:"type:varchar(36);index;not null" json:"created_by"`
-	UseCount    int64    `gorm:"default:0" json:"use_count"`
-	IsPublic    bool     `gorm:"default:true" json:"is_public"`
+	Title       string `gorm:"type:varchar(200);not null" json:"title"`
+	Content     string `gorm:"type:text;not null" json:"content"`
+	Description string `gorm:"type:text" json:"description"`
+	CategoryID  string `gorm:"type:varchar(36);index;not null" json:"category_id"`
+	CreatedBy   string `gorm:"type:varchar(36);index;not null" json:"created_by"`
+	UseCount    int64  `gorm:"default:0" json:"use_count"`
+	IsPublic    bool   `gorm:"default:true" json:"is_public"`
 
 	// 关联（仅查询时使用）
 	Category     Category      `gorm:"foreignKey:CategoryID" json:"category,omitempty"`
@@ -105,8 +105,8 @@ const (
 
 type CommandUsage struct {
 	BaseModel
-	CommandID string `gorm:"type:varchar(36);index;not null" json:"command_id"`
-	UserID    string `gorm:"type:varchar(36);index;not null" json:"user_id"`
+	CommandID string      `gorm:"type:varchar(36);index;not null" json:"command_id"`
+	UserID    string      `gorm:"type:varchar(36);index;not null" json:"user_id"`
 	Status    UsageStatus `gorm:"type:varchar(20);default:success" json:"status"`
 }
 
@@ -116,7 +116,7 @@ func (CommandUsage) TableName() string { return "command_usages" }
 
 type Favorite struct {
 	BaseModel
-	CommandID string `gorm:"type:varchar(36);uniqueIndex:idx_fav_user_command;not null" json:"command_id"`
+	CommandID string `gorm:"type:varchar(36);not null" json:"command_id"`
 	UserID    string `gorm:"type:varchar(36);uniqueIndex:idx_fav_user_command;not null" json:"user_id"`
 }
 

@@ -13,6 +13,9 @@ func NewFavoriteRepository(db *gorm.DB) *FavoriteRepository { return &FavoriteRe
 
 // Toggle 收藏则取消、未收藏则添加，返回当前是否已收藏。
 func (r *FavoriteRepository) Toggle(userID, commandID string) (bool, error) {
+	if userID == "" || commandID == "" {
+		return false, gorm.ErrInvalidData
+	}
 	var fav models.Favorite
 	err := r.db.Where("user_id = ? AND command_id = ?", userID, commandID).First(&fav).Error
 	if err == nil {
@@ -35,3 +38,5 @@ func (r *FavoriteRepository) IsFavorited(userID, commandID string) (bool, error)
 		Where("user_id = ? AND command_id = ?", userID, commandID).Count(&c).Error
 	return c > 0, err
 }
+
+// Toggle deliberately performs the read and write in one repository boundary.

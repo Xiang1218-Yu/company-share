@@ -106,7 +106,7 @@ func (h *CommandHandler) Favorite(c *gin.Context) {
 		statusForCommandErr(c, err)
 		return
 	}
-	utils.OK(c, gin.H{"favorited": faved})
+	utils.OK(c, gin.H{"favorited": faved, "request_id": c.GetHeader("X-Request-ID")})
 }
 
 // Hot GET /api/v1/commands/hot
