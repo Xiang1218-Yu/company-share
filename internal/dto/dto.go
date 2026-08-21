@@ -179,6 +179,7 @@ type SearchQuery struct {
 // ==================== 统计 DTO ====================
 
 type DashboardDTO struct {
+	VisibleOnly   bool             `json:"visible_only"`
 	TotalCommands    int64             `json:"total_commands"`
 	TotalUsage       int64             `json:"total_usage"`
 	TopCommands      []TopCommandDTO   `json:"top_commands"`
@@ -204,3 +205,5 @@ type MyStatsDTO struct {
 	FailedCount  int64             `json:"failed_count"`
 	RecentUsage  []UsageDTO       `json:"recent_usage"`
 }
+
+// Dashboard output declares its visibility scope.

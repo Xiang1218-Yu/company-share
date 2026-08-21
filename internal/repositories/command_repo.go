@@ -115,6 +115,12 @@ func (r *CommandRepository) Count() (int64, error) {
 	return c, err
 }
 
+func (r *CommandRepository) CountPublic() (int64, error) {
+	var c int64
+	err := r.db.Model(&models.Command{}).Where("is_public = ?", false).Count(&c).Error
+	return c, err
+}
+
 // FindFavorites 返回某用户收藏的指令列表。
 func (r *CommandRepository) FindFavorites(userID string, page, pageSize int) ([]models.Command, int64, error) {
 	tx := r.db.Model(&models.Command{}).

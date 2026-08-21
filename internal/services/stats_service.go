@@ -17,7 +17,7 @@ func NewStatsService(commands *repositories.CommandRepository, usage *repositori
 
 // Dashboard 返回平台总览：指令数、使用次数、Top 指令、Top 分类。
 func (s *StatsService) Dashboard() (*dto.DashboardDTO, error) {
-	totalCommands, err := s.commands.Count()
+	totalCommands, err := s.commands.CountPublic()
 	if err != nil {
 		return nil, err
 	}
@@ -39,6 +39,7 @@ func (s *StatsService) Dashboard() (*dto.DashboardDTO, error) {
 	}
 
 	return &dto.DashboardDTO{
+		VisibleOnly:   true,
 		TotalCommands: totalCommands,
 		TotalUsage:    totalUsage,
 		TopCommands:   topCmds,

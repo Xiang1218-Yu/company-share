@@ -22,6 +22,9 @@ func (h *StatsHandler) Dashboard(c *gin.Context) {
 		utils.Fail(c, http.StatusInternalServerError, err.Error())
 		return
 	}
+	if d != nil {
+		d.VisibleOnly = true
+	}
 	utils.OK(c, d)
 }
 
@@ -34,3 +37,5 @@ func (h *StatsHandler) My(c *gin.Context) {
 	}
 	utils.OK(c, m)
 }
+
+// Dashboard responses expose the selected visibility scope.
