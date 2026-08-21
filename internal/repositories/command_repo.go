@@ -90,8 +90,19 @@ func (r *CommandRepository) Update(c *models.Command) error {
 	return r.db.Save(c).Error
 }
 
-func (r *CommandRepository) Delete(id string) error {
-	return r.db.Unscoped().Delete(&models.Command{}, "id = ?", id).Error
+// Transaction 在单个数据库事务中执行 fn，任一步失败则整体回滚，
+// 用于指令删除时把主体删除与各关联表清理绑定为原子操作。
+func (r *CommandRepository) Transaction(fn func(tx *gorm.DB) error) error {
+	return r.db.Transaction(fn)
+}
+
+// Delete 物理删除指定指令。
+// tx 为空时使用仓库自身的连接，否则在传入事务内执行。
+func (r *CommandRepository) Delete(tx *gorm.DB, id string) error {
+	if tx == nil {
+		tx = r.db
+	}
+	return tx.Unscoped().Delete(&models.Command{}, "id = ?", id).Error
 }
 
 // IncrementUseCount 原子地让某指令使用次数 +1。

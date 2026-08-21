@@ -32,6 +32,10 @@ func (r *PlaceholderRepository) ReplaceByCommandID(commandID string, items []mod
 }
 
 // DeleteByCommandID 删除某指令的全部占位符（指令删除时级联）。
-func (r *PlaceholderRepository) DeleteByCommandID(commandID string) error {
-	return r.db.Where("id = ?", commandID).Delete(&models.Placeholder{}).Error
+// tx 为空时使用仓库自身的连接，否则在传入事务内执行，保证与指令删除同事务。
+func (r *PlaceholderRepository) DeleteByCommandID(tx *gorm.DB, commandID string) error {
+	if tx == nil {
+		tx = r.db
+	}
+	return tx.Where("command_id = ?", commandID).Delete(&models.Placeholder{}).Error
 }

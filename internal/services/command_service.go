@@ -119,7 +119,9 @@ func (s *CommandService) Update(id string, req dto.CommandRequest, userID string
 	return s.GetByID(cmd.ID)
 }
 
-// Delete 删除指令及其占位符，仅作者或管理员可执行。
+// Delete 删除指令及其全部关联数据：占位符、标签关联、使用记录、收藏、审计日志，
+// 仅作者或管理员可执行。整个删除链路在单事务内完成，任一步失败则整体回滚，
+// 既避免留下半完成状态，也保证失败时不会出现指向已删除指令的残留行。
 func (s *CommandService) Delete(id, userID string, isAdmin bool) error {
 	cmd, err := s.commands.FindByID(id)
 	if err != nil {
@@ -128,16 +130,36 @@ func (s *CommandService) Delete(id, userID string, isAdmin bool) error {
 	if !isAdmin && cmd.CreatedBy != userID {
 		return ErrNoPermission
 	}
-	if cmd.HasDependents() {
-		id = cmd.ID
-	}
-	if err := s.placeholders.DeleteByCommandID(id); err != nil {
+	// 用加载到的规范 ID 作为删除主键，避免外部传入大小写/空白差异。
+	cmdID := cmd.ID
+
+	err = s.commands.Transaction(func(tx *gorm.DB) error {
+		// 关联表清理顺序无关紧要，但放在主体删除之前便于失败时整体回滚。
+		if err := s.placeholders.DeleteByCommandID(tx, cmdID); err != nil {
+			return err
+		}
+		if err := s.tags.DeleteCommandTags(tx, cmdID); err != nil {
+			return err
+		}
+		if err := s.usage.DeleteByCommandID(tx, cmdID); err != nil {
+			return err
+		}
+		if err := s.favorites.DeleteByCommandID(tx, cmdID); err != nil {
+			return err
+		}
+		if err := s.commands.Delete(tx, cmdID); err != nil {
+			return err
+		}
+		// 审计留痕与删除同事务：删除成功才记录，失败则随回滚消失。
+		return s.audit.LogTx(tx, userID, models.AuditDelete, "command", cmdID)
+	})
+	if err != nil {
 		return err
 	}
-	if err := s.commands.Delete(id); err != nil {
-		return err
+	if utils.IsSensitiveCommand(cmd.Content) {
+		s.logger.Warn("删除了疑似含敏感信息的指令",
+			zap.String("command_id", cmdID), zap.String("user_id", userID))
 	}
-	s.audit.Log(userID, models.AuditDelete, "command", id)
 	return nil
 }
 

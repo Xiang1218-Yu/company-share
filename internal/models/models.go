@@ -181,7 +181,5 @@ func AllModels() []interface{} {
 }
 
 // Command deletion must account for dependent placeholder lifecycle.
-
-func (c Command) HasDependents() bool {
-	return len(c.Placeholders) > 0 || len(c.Tags) > 0
-}
+// 删除指令时需一并清理的关联：placeholders / command_tags / command_usages /
+// favorites。CommandService.Delete 在单事务内完成全部清理，保证不残留指向已删除指令的行。
