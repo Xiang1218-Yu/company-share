@@ -9,13 +9,15 @@ import (
 
 // CommandQuery 用于在指令仓库内表达检索条件，与 HTTP 层解耦。
 type CommandQuery struct {
-	Keyword   string
-	Category  string
-	TagID     string
-	CreatedBy string
-	SortBy    string // hot | time
-	Page      int
-	PageSize  int
+	Keyword    string
+	Category   string
+	TagID      string
+	CreatedBy  string
+	SortBy     string // hot | time
+	Page       int
+	PageSize   int
+	// PublicOnly 为 true 时只返回公开指令，保证公开列表与看板统计使用同一可见范围。
+	PublicOnly bool
 }
 
 // CommandRepository 负责指令表及其关联的查询与写入。
@@ -62,6 +64,9 @@ func (r *CommandRepository) Search(q CommandQuery) ([]models.Command, int64, err
 		tx = tx.Joins("JOIN command_tags ON command_tags.command_id = commands.id").
 			Where("command_tags.tag_id = ?", q.TagID)
 	}
+	if q.PublicOnly {
+		tx = tx.Where("is_public = ?", true)
+	}
 
 	var total int64
 	if err := tx.Count(&total).Error; err != nil {
@@ -102,9 +107,14 @@ func (r *CommandRepository) IncrementUseCount(id string) error {
 }
 
 // TopByUseCount 返回使用次数最高的 N 条指令。
-func (r *CommandRepository) TopByUseCount(limit int) ([]models.Command, error) {
+// onlyPublic 为 true 时只统计公开指令，保证公开列表与看板统计使用同一可见范围。
+func (r *CommandRepository) TopByUseCount(limit int, onlyPublic bool) ([]models.Command, error) {
 	var list []models.Command
-	err := r.db.Order("use_count desc, created_at desc").Limit(limit).Find(&list).Error
+	tx := r.db.Order("use_count desc, created_at desc").Limit(limit)
+	if onlyPublic {
+		tx = tx.Where("is_public = ?", true)
+	}
+	err := tx.Find(&list).Error
 	return list, err
 }
 
@@ -115,9 +125,10 @@ func (r *CommandRepository) Count() (int64, error) {
 	return c, err
 }
 
+// CountPublic 返回公开指令总数，用于数据看板。
 func (r *CommandRepository) CountPublic() (int64, error) {
 	var c int64
-	err := r.db.Model(&models.Command{}).Where("is_public = ?", false).Count(&c).Error
+	err := r.db.Model(&models.Command{}).Where("is_public = ?", true).Count(&c).Error
 	return c, err
 }
 
@@ -145,11 +156,13 @@ func (r *CommandRepository) FindFavorites(userID string, page, pageSize int) ([]
 }
 
 // TopCategories 返回指令数最多的 N 个分类（含分类信息与计数）。
+// 仅统计公开指令，保证公开列表与看板统计使用同一可见范围。
 func (r *CommandRepository) TopCategories(limit int) ([]dto.TopCategoryDTO, error) {
 	var rows []dto.TopCategoryDTO
 	err := r.db.Table("commands").
 		Select("categories.id as id, categories.name as name, categories.icon as icon, count(*) as count").
 		Joins("JOIN categories ON categories.id = commands.category_id").
+		Where("commands.is_public = ?", true).
 		Group("commands.category_id").
 		Order("count desc").
 		Limit(limit).

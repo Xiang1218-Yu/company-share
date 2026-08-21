@@ -60,14 +60,15 @@ func (Category) TableName() string { return "categories" }
 
 type Command struct {
 	BaseModel
-	Title       string   `gorm:"type:varchar(200);not null" json:"title"`
-	Content     string   `gorm:"type:text;not null" json:"content"`
-	Description string   `gorm:"type:text" json:"description"`
-	CategoryID  string   `gorm:"type:varchar(36);index;not null" json:"category_id"`
-	CreatedBy   string   `gorm:"type:varchar(36);index;not null" json:"created_by"`
-	UseCount    int64    `gorm:"default:0" json:"use_count"`
-	IsPublic    bool     `gorm:"default:true" json:"is_public"`
-
+	Title       string `gorm:"type:varchar(200);not null" json:"title"`
+	Content     string `gorm:"type:text;not null" json:"content"`
+	Description string `gorm:"type:text" json:"description"`
+	CategoryID  string `gorm:"type:varchar(36);index;not null" json:"category_id"`
+	CreatedBy   string `gorm:"type:varchar(36);index;not null" json:"created_by"`
+	UseCount    int64  `gorm:"default:0" json:"use_count"`
+	// IsPublic 用指针类型，使 Go 的零值（nil，未设置）与显式 false 区分开，
+	// 避免创建时 gorm 把 false 当作零值写入 DEFAULT true，导致私有指令被误存为公开。
+	IsPublic *bool `gorm:"default:true" json:"is_public"`
 	// 关联（仅查询时使用）
 	Category     Category      `gorm:"foreignKey:CategoryID" json:"category,omitempty"`
 	Author       User          `gorm:"foreignKey:CreatedBy" json:"author,omitempty"`
@@ -105,8 +106,8 @@ const (
 
 type CommandUsage struct {
 	BaseModel
-	CommandID string `gorm:"type:varchar(36);index;not null" json:"command_id"`
-	UserID    string `gorm:"type:varchar(36);index;not null" json:"user_id"`
+	CommandID string      `gorm:"type:varchar(36);index;not null" json:"command_id"`
+	UserID    string      `gorm:"type:varchar(36);index;not null" json:"user_id"`
 	Status    UsageStatus `gorm:"type:varchar(20);default:success" json:"status"`
 }
 

@@ -24,7 +24,8 @@ func openVerificationDB(t *testing.T, modelsToMigrate ...any) *gorm.DB {
 }
 
 func newCommand(id, userID, categoryID string, public bool) *models.Command {
-	return &models.Command{BaseModel: models.BaseModel{ID: id}, Title: id, Content: "echo " + id, CategoryID: categoryID, CreatedBy: userID, IsPublic: public}
+	pub := public
+	return &models.Command{BaseModel: models.BaseModel{ID: id}, Title: id, Content: "echo " + id, CategoryID: categoryID, CreatedBy: userID, IsPublic: &pub}
 }
 
 func seedCommandContext(t *testing.T, db *gorm.DB) (string, string, string) {

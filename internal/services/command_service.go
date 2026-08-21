@@ -67,7 +67,7 @@ func (s *CommandService) Create(req dto.CommandRequest, userID string) (*dto.Com
 		Description: req.Description,
 		CategoryID:  req.CategoryID,
 		CreatedBy:   userID,
-		IsPublic:    req.IsPublic,
+		IsPublic:    dto.BoolPtr(req.IsPublic),
 	}
 	if err := s.commands.Create(cmd); err != nil {
 		return nil, err
@@ -105,7 +105,7 @@ func (s *CommandService) Update(id string, req dto.CommandRequest, userID string
 	cmd.Content = req.Content
 	cmd.Description = req.Description
 	cmd.CategoryID = req.CategoryID
-	cmd.IsPublic = req.IsPublic
+	cmd.IsPublic = dto.BoolPtr(req.IsPublic)
 	if err := s.commands.Update(cmd); err != nil {
 		return nil, err
 	}
@@ -160,12 +160,13 @@ func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
 		}
 	}
 	list, total, err := s.commands.Search(repositories.CommandQuery{
-		Keyword:   sq.Keyword,
-		Category:  sq.Category,
-		TagID:     tagID,
-		SortBy:    sq.SortBy,
-		Page:      sq.Page,
-		PageSize:  sq.PageSize,
+		Keyword:    sq.Keyword,
+		Category:   sq.Category,
+		TagID:      tagID,
+		SortBy:     sq.SortBy,
+		Page:       sq.Page,
+		PageSize:   sq.PageSize,
+		PublicOnly: true,
 	})
 	if err != nil {
 		return nil, err
@@ -179,7 +180,7 @@ func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
 
 // Hot 返回热门指令 Top10。
 func (s *CommandService) Hot() ([]dto.CommandResponse, error) {
-	list, err := s.commands.TopByUseCount(10)
+	list, err := s.commands.TopByUseCount(10, true)
 	if err != nil {
 		return nil, err
 	}
