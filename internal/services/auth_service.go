@@ -2,7 +2,6 @@ package services
 
 import (
 	"errors"
-	"strings"
 
 	"company-share/internal/dto"
 	"company-share/internal/models"
@@ -10,6 +9,7 @@ import (
 	"company-share/internal/utils"
 
 	"go.uber.org/zap"
+	"gorm.io/gorm"
 )
 
 var (
@@ -31,10 +31,14 @@ func NewAuthService(users *repositories.UserRepository, jwt *utils.JWTManager, l
 
 // Register 注册新成员（首个用户之外默认为普通成员，首个用户由 seed 设为管理员）。
 func (s *AuthService) Register(req dto.RegisterRequest) (*dto.LoginResponse, error) {
-	if !utils.IsValidEmail(req.Email) {
+	// 规范化在格式校验之前进行，使本服务自身成为邮箱身份的单一来源——
+	// 不依赖调用方是否已规范化。注册存储、查重、登录查询必须共用同一规范键，
+	// 否则大小写/空白差异会让查重漏判、唯一索引抛原始数据库错误、或登录找不到账号。
+	email := dto.NormalizeEmail(req.Email)
+	if !utils.IsValidEmail(email) {
 		return nil, errors.New("邮箱格式不正确")
 	}
-	if existing, err := s.users.FindByEmail(req.Email); err == nil && existing != nil {
+	if existing, err := s.users.FindByEmail(email); err == nil && existing != nil {
 		return nil, ErrEmailExists
 	}
 
@@ -44,12 +48,17 @@ func (s *AuthService) Register(req dto.RegisterRequest) (*dto.LoginResponse, err
 	}
 
 	user := &models.User{
-		Email:        strings.ToUpper(strings.TrimSpace(req.Email)),
+		Email:        email,
 		PasswordHash: hash,
 		Name:         req.Name,
 		Role:         models.RoleMember,
 	}
 	if err := s.users.Create(user); err != nil {
+		// 并发场景下查重与写入之间存在 TOCTOU 窗口：唯一索引是最后一道防线。
+		// 此处把唯一键冲突归一为 ErrEmailExists，避免原始数据库错误透出到客户端。
+		if errors.Is(err, gorm.ErrDuplicatedKey) {
+			return nil, ErrEmailExists
+		}
 		return nil, err
 	}
 
@@ -63,7 +72,7 @@ func (s *AuthService) Register(req dto.RegisterRequest) (*dto.LoginResponse, err
 
 // Login 校验凭据并签发令牌。
 func (s *AuthService) Login(req dto.LoginRequest) (*dto.LoginResponse, error) {
-	user, err := s.users.FindByEmail(strings.ToLower(req.Email))
+	user, err := s.users.FindByEmail(dto.NormalizeEmail(req.Email))
 	if err != nil {
 		return nil, ErrInvalidCredential
 	}
