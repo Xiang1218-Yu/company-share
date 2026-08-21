@@ -160,12 +160,13 @@ func (s *CommandService) Search(sq dto.SearchQuery) (*utils.PageResult, error) {
 		}
 	}
 	list, total, err := s.commands.Search(repositories.CommandQuery{
-		Keyword:   sq.Keyword,
-		Category:  sq.Category,
-		TagID:     tagID,
-		SortBy:    sq.SortBy,
-		Page:      sq.Page,
-		PageSize:  sq.PageSize,
+		Keyword:    sq.Keyword,
+		Category:   sq.Category,
+		TagID:      tagID,
+		SortBy:     sq.SortBy,
+		Page:       sq.Page,
+		PageSize:   sq.PageSize,
+		PublicOnly: sq.PublicOnly,
 	})
 	if err != nil {
 		return nil, err

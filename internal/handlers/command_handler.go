@@ -38,12 +38,13 @@ func (h *CommandHandler) Create(c *gin.Context) {
 func (h *CommandHandler) List(c *gin.Context) {
 	page, pageSize := utils.ParsePaging(c)
 	sq := dto.SearchQuery{
-		Keyword:  c.Query("q"),
-		Category: c.Query("category"),
-		Tag:      c.Query("tag"),
-		SortBy:   c.DefaultQuery("sort", "time"),
-		Page:     page,
-		PageSize: pageSize,
+		Keyword:    c.Query("q"),
+		Category:   c.Query("category"),
+		Tag:        c.Query("tag"),
+		SortBy:     c.DefaultQuery("sort", "time"),
+		Page:       page,
+		PageSize:   pageSize,
+		PublicOnly: true,
 	}
 	result, err := h.svc.Search(sq)
 	if err != nil {

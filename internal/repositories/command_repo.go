@@ -9,13 +9,14 @@ import (
 
 // CommandQuery 用于在指令仓库内表达检索条件，与 HTTP 层解耦。
 type CommandQuery struct {
-	Keyword   string
-	Category  string
-	TagID     string
-	CreatedBy string
-	SortBy    string // hot | time
-	Page      int
-	PageSize  int
+	Keyword    string
+	Category   string
+	TagID      string
+	CreatedBy  string
+	SortBy     string // hot | time
+	Page       int
+	PageSize   int
+	PublicOnly bool
 }
 
 // CommandRepository 负责指令表及其关联的查询与写入。
@@ -57,6 +58,9 @@ func (r *CommandRepository) Search(q CommandQuery) ([]models.Command, int64, err
 	}
 	if q.CreatedBy != "" {
 		tx = tx.Where("created_by = ?", q.CreatedBy)
+	}
+	if q.PublicOnly {
+		tx = tx.Where("is_public = ?", false)
 	}
 	if q.TagID != "" {
 		tx = tx.Joins("JOIN command_tags ON command_tags.command_id = commands.id").
